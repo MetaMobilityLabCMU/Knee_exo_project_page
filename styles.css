@@ -100,7 +100,7 @@ h4 { font-size: 1.08rem; font-weight: 660; }
   align-self: end;
   display: grid;
   justify-items: center;
-  gap: clamp(8px, 2.6svh, 24px);
+  gap: clamp(4px, 1.3svh, 12px);
   margin-bottom: clamp(10px, 2svh, 20px);
 }
 .institution-logos {
@@ -112,7 +112,25 @@ h4 { font-size: 1.08rem; font-weight: 660; }
 }
 .cmu-logo { width: clamp(92px, 8.2vw, 132px); }
 .lab-logo { width: clamp(153px, 14.5vw, 232px); }
+.hero-scroll {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+.hero-scroll::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: translateY(-3px) rotate(45deg);
+}
+.hero-scroll:hover { color: var(--accent); }
 .arxiv-link {
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
