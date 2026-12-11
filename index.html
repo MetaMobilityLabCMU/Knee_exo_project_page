@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A knee exoskeleton controller learned in musculoskeletal simulation and tested with people walking on ramps.">
+  <title>Soft impedance learning in musculoskeletal simulation enables versatile knee exoskeleton control</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="media.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <section class="hero" aria-labelledby="title">
+      <video class="hero-video" src="assets/videos/website_bg_raw.mp4" poster="assets/videos/website_bg_raw_poster.jpg"
+             loop muted playsinline preload="none" aria-hidden="true"></video>
+      <div class="hero-content">
+        <h1 id="title">Soft impedance learning in musculoskeletal simulation<br> enables versatile knee exoskeleton control</h1>
+        <p class="authors">Ilseung Park<sup>*</sup>, Itak Choi<sup>*</sup>, Rajiv Joshi, Jimin An, Yuexin Luo, and Inseung Kang<span class="author-note">* Equal contribution</span></p>
+      </div>
+      <div class="hero-footer">
+        <div class="institution-logos">
+          <img class="cmu-logo" src="assets/brand/cmu.png" alt="Carnegie Mellon University" width="600" height="383">
+          <a href="https://metamobility.cmu.edu/"><img class="lab-logo" src="assets/brand/metamobility-lab.svg" alt="MetaMobility Lab" width="246" height="52"></a>
+        </div>
+        <a class="hero-overview" href="#overview">Project overview</a>
+      </div>
+    </section>
+    <div class="wrap header-inner">
+      <nav aria-label="Project navigation">
+        <a href="#overview">Overview</a>
+        <a href="#controller">Controller</a>
+        <a href="#simulation">Simulation</a>
+        <a href="#results">Results</a>
+        <a href="#method">Method</a>
+      </nav>
+      <a class="header-paper" href="#resources">Paper</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="section resources" id="overview" aria-labelledby="overview-title">
+      <div class="wrap resources-inner">
+        <div class="overview-copy">
+          <h2 id="overview-title">Project overview</h2>
+          <p>Follow the controller from simulation to the wearable knee exoskeleton and the walking experiments.</p>
+          <div class="resources-links" id="resources">
+            <a class="text-link" data-resource="paper" hidden>Read the paper</a><span data-await="paper">Manuscript link pending release</span>
+            <a class="text-link" data-resource="supplement" hidden>Supplementary materials</a>
+            <a class="text-link" data-resource="code" hidden>Project code</a>
+          </div>
+        </div>
+        <div class="media-frame overview-frame" data-video="overview" data-video-label="Project overview video" data-autoplay-in-view>
+          <div class="media-placeholder overview-placeholder"><span>Overview video unavailable</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section controller" id="controller" aria-labelledby="controller-title">
+      <div class="wrap">
+        <h2 id="controller-title">Try soft impedance control</h2>
+        <div class="controller-grid">
+          <form class="control-panel" id="impedance-controls">
+            <div class="control-heading"><h3>Controller inputs</h3><button class="reset" type="reset">Reset</button></div>
+            <div class="presets" role="group" aria-label="Controller behavior">
+              <button type="button" data-blend="-0.85" aria-pressed="false">Flexion</button>
+              <button type="button" data-blend="0" aria-pressed="false">Transition</button>
+              <button type="button" data-blend="0.85" aria-pressed="true">Extension</button>
+            </div>
+            <div class="range-row">
+              <label for="blend">Blend</label>
+              <input id="blend" type="range" min="-1" max="1" value="0.85" step="0.01">
+            </div>
+            <div class="range-row">
+              <label for="stiffness">Stiffness</label>
+              <input id="stiffness" type="range" min="0" max="60" value="30" step="1">
+            </div>
+            <details class="advanced">
+              <summary>Knee angle and speed</summary>
+              <div class="range-row"><label for="angle">Knee angle</label><input id="angle" type="range" min="-90" max="0" value="-30" step="1"></div>
+              <div class="range-row"><label for="velocity">Knee angular velocity</label><input id="velocity" type="range" min="-300" max="300" value="0" step="5"></div>
+            </details>
+          </form>
+          <section class="readout-panel" aria-labelledby="torque-heading">
+            <h3 id="torque-heading">Knee torque</h3>
+            <canvas id="knee-diagram" width="320" height="306" role="img" aria-label="Knee illustration with a curved torque arrow."></canvas>
+            <output id="torque-direction" for="blend stiffness angle velocity" aria-live="polite">Extension</output>
+          </section>
+          <figure class="blend-panel" aria-labelledby="blend-title">
+            <h3 id="blend-title">Gaussian blend</h3>
+            <canvas id="blend-chart" width="320" height="180" role="img" aria-label="Normalized Gaussian weights for flexion, transition, and extension, with the selected blend marked."></canvas>
+            <figcaption class="blend-key">
+              <span class="blend-flexion">Flexion</span>
+              <span class="blend-transition">Transition</span>
+              <span class="blend-extension">Extension</span>
+            </figcaption>
+          </figure>
+        </div>
+        <noscript><p>Enable JavaScript to change the controller inputs.</p></noscript>
+      </div>
+    </section>
+
+    <section class="section simulation" id="simulation" aria-labelledby="sim-title">
+      <div class="wrap">
+        <h2 id="sim-title">Simulated locomotion</h2>
+        <figure class="sim-viewer" data-simulation-viewer>
+          <div class="sim-viewer-header">
+            <h4 data-sim-default-title>Ramp ascent</h4>
+            <div class="sim-choices" data-sim-choices role="group" aria-label="Walking conditions" hidden>
+              <label><span>Terrain</span><select data-sim-terrain></select></label>
+              <label><span>Target walking speed</span><select data-sim-speed></select></label>
+            </div>
+            <p data-sim-condition>Exo on, 15° uphill, 0.80 m/s target</p>
+          </div>
+          <div class="sim-stage" data-sim-stage>
+            <img class="sim-still" src="assets/simulation/ramp-ascent.webp" width="630" height="481" alt="Musculoskeletal model ascending a ramp with muscle activation colors and arrows at the knee exoskeletons." loading="lazy">
+            <p class="sim-notice" data-sim-notice role="status" hidden></p>
+          </div>
+          <div class="sim-legends">
+            <div class="sim-activation" role="group" aria-label="Muscle activation color scale">
+              <span>Muscle activation</span>
+              <span class="sim-activation-scale">
+                <span>0%</span><span class="sim-activation-ramp" aria-hidden="true"></span><span>100%</span>
+              </span>
+            </div>
+            <div class="sim-torque-key" role="group" aria-label="Torque direction">
+              <span>Torque</span>
+              <span class="sim-torque-flexion">Flexion</span>
+              <span class="sim-torque-extension">Extension</span>
+            </div>
+          </div>
+          <div class="sim-playback" data-sim-playback hidden>
+            <button class="sim-play" type="button" data-sim-play>Play</button>
+            <input type="range" data-sim-time min="0" max="8" step="0.01" value="0" aria-label="Playback position in seconds">
+            <output class="sim-clock" data-sim-clock aria-live="off">0.00 / 8.00 s</output>
+            <label class="sim-rate">
+              <span class="sim-visually-hidden">Playback speed</span>
+              <select data-sim-rate>
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+              </select>
+            </label>
+          </div>
+          <div class="sim-charts" data-sim-charts role="group" aria-label="Right knee assistance" hidden>
+            <div class="sim-chart sim-blend-chart" data-sim-blend>
+              <h3>Gaussian blend</h3>
+              <canvas role="img" aria-label="Gaussian weights with a moving knob showing the blend command"></canvas>
+            </div>
+            <div class="sim-components" data-sim-components role="group" aria-label="Control weights">
+              <div class="sim-component blend-flexion" data-sim-component>
+                <span class="sim-branch sim-branch-in" aria-hidden="true"></span>
+                <h3>Flexion</h3>
+                <output data-sim-gain aria-live="off"></output>
+                <span class="sim-gain-track" aria-hidden="true"><span></span></span>
+                <span class="sim-branch sim-branch-out" aria-hidden="true"></span>
+              </div>
+              <div class="sim-component blend-transition" data-sim-component>
+                <span class="sim-branch sim-branch-in" aria-hidden="true"></span>
+                <h3>Transition</h3>
+                <output data-sim-gain aria-live="off"></output>
+                <span class="sim-gain-track" aria-hidden="true"><span></span></span>
+                <span class="sim-branch sim-branch-out" aria-hidden="true"></span>
+              </div>
+              <div class="sim-component blend-extension" data-sim-component>
+                <span class="sim-branch sim-branch-in" aria-hidden="true"></span>
+                <h3>Extension</h3>
+                <output data-sim-gain aria-live="off"></output>
+                <span class="sim-gain-track" aria-hidden="true"><span></span></span>
+                <span class="sim-branch sim-branch-out" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="sim-sum" data-sim-sum-node role="group" aria-label="Weighted sum">
+              <span class="sim-sum-symbol" aria-hidden="true">Σ</span>
+              <output data-sim-sum aria-live="off"></output>
+            </div>
+            <div class="sim-chart sim-torque-chart" data-sim-torque>
+              <div class="sim-chart-heading"><h3>Exo torque</h3><output data-torque-value aria-live="off"></output></div>
+              <canvas role="img" aria-label="Right knee exoskeleton torque in newton-metres over clip time"></canvas>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="results section" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="results-title">The exoskeleton helped people on ramps</h2>
+          <p>We tested the controller with people walking uphill and downhill on a treadmill. Each participant walked with powered assistance and without the exoskeleton.</p>
+        </div>
+        <div class="switches" role="tablist" aria-label="Ramp direction" data-tabs>
+          <button type="button" role="tab" id="ascent-tab" aria-controls="ascent" aria-selected="true">Walking uphill</button>
+          <button type="button" role="tab" id="descent-tab" aria-controls="descent" aria-selected="false" tabindex="-1">Walking downhill</button>
+        </div>
+        <div class="result-panel" role="tabpanel" id="ascent" aria-labelledby="ascent-tab" tabindex="0">
+          <div class="result-summary">
+            <h3>Less work for the knee</h3>
+            <p>With assistance, participants did less work at the knee to climb the ramp. A muscle on the front of the thigh also showed lower peak activity.</p>
+          </div>
+          <figure class="figure-card result-figure">
+            <div class="result-plots">
+              <div class="result-plot">
+                <h4>Knee moment</h4>
+                <p class="result-change"><strong>−29.1%</strong> positive knee work</p>
+                <img src="assets/figures/uphill-knee.png" width="1508" height="922" alt="Knee moment over a full walking cycle on the uphill ramp, with and without assistance." loading="lazy">
+              </div>
+              <div class="result-plot">
+                <h4>Thigh muscle activity</h4>
+                <p class="result-change"><strong>−13.4%</strong> peak activity</p>
+                <img src="assets/figures/uphill-muscle.png" width="1508" height="922" alt="Vastus medialis activity over a full walking cycle on the uphill ramp, with and without assistance." loading="lazy">
+              </div>
+            </div>
+            <figcaption class="figure-key"><span><span class="dot no-exo"></span>Without exoskeleton</span><span><span class="dot exo-on"></span>With assistance</span></figcaption>
+          </figure>
+        </div>
+        <div class="result-panel" role="tabpanel" id="descent" aria-labelledby="descent-tab" tabindex="0" hidden>
+          <div class="result-summary">
+            <h3>Lower muscle activity as the foot lands</h3>
+            <p>With assistance, a muscle on the front of the thigh was less active shortly after the foot touched down. We found no clear change in the work the knee did to slow the body.</p>
+          </div>
+          <figure class="figure-card result-figure">
+            <div class="result-plots">
+              <div class="result-plot">
+                <h4>Knee moment</h4>
+                <p class="result-change">+2.4% negative knee work magnitude (not significant)</p>
+                <img src="assets/figures/downhill-knee.png" width="1508" height="922" alt="Knee moment over a full walking cycle on the downhill ramp, with and without assistance." loading="lazy">
+              </div>
+              <div class="result-plot">
+                <h4>Thigh muscle activity</h4>
+                <p class="result-change"><strong>−17.6%</strong> early-stance peak activity</p>
+                <img src="assets/figures/downhill-muscle.png" width="1508" height="922" alt="Vastus medialis activity over a full walking cycle on the downhill ramp, with and without assistance." loading="lazy">
+              </div>
+            </div>
+            <figcaption class="figure-key"><span><span class="dot no-exo"></span>Without exoskeleton</span><span><span class="dot exo-on"></span>With assistance</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <h2 id="method-title">From simulation to hardware</h2>
+        <ol class="method-steps">
+          <li><h3>Train in simulation</h3><p>Human motion guides learning</p></li>
+          <li><h3>Transfer the controller</h3><p>Wearable sensors estimate motion</p></li>
+          <li><h3>Assist walking</h3><p>Adaptive torque at the knee</p></li>
+        </ol>
+        <figure class="method-figure">
+          <a href="assets/figures/framework.png" aria-label="Open the full-size simulation-to-hardware figure">
+            <img src="assets/figures/framework.png" width="4370" height="3096" alt="Teacher training with a motion prior and staged terrain curriculum, followed by student policy distillation and wearable deployment." loading="lazy">
+          </a>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer"><div class="wrap footer-inner"><p>MetaMobility Lab, Department of Mechanical Engineering, Carnegie Mellon University</p><a class="text-link" href="#top">Back to top</a></div></footer>
+</body>
+</html>
