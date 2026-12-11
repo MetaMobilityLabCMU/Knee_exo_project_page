@@ -111,7 +111,7 @@ h4 { font-size: 1.08rem; font-weight: 660; }
 }
 .cmu-logo { width: clamp(92px, 8.2vw, 132px); }
 .lab-logo { width: clamp(153px, 14.5vw, 232px); }
-.hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+.hero-links { display: grid; justify-items: center; gap: 4px; }
 .hero-overview {
   display: inline-flex;
   align-items: center;
