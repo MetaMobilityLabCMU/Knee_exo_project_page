@@ -101,6 +101,7 @@ h4 { font-size: 1.08rem; font-weight: 660; }
   display: grid;
   justify-items: center;
   gap: clamp(8px, 2.6svh, 24px);
+  margin-bottom: clamp(10px, 2svh, 20px);
 }
 .institution-logos {
   display: flex;
@@ -111,17 +112,6 @@ h4 { font-size: 1.08rem; font-weight: 660; }
 }
 .cmu-logo { width: clamp(92px, 8.2vw, 132px); }
 .lab-logo { width: clamp(153px, 14.5vw, 232px); }
-.hero-links { display: grid; justify-items: center; gap: 4px; }
-.hero-overview {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 10px;
-  font-size: .875rem;
-  font-weight: 700;
-  text-underline-offset: 4px;
-}
-.hero-overview:hover { color: var(--accent); }
 .arxiv-link {
   display: inline-flex;
   align-items: center;
