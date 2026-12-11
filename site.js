@@ -295,30 +295,49 @@ function initTabs(tablist) {
   });
 }
 
-function initHeroVideo(video) {
+function playVideoInView(video) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const canObserve = 'IntersectionObserver' in window;
+  const autoplayThreshold = video.controls ? 0.25 : 0;
+  let inView = !canObserve;
+  let readyToAutoplay = inView && !video.controls;
+  let started = false;
+  let resume = false;
 
-  function updatePlayback() {
-    if (motion.matches) video.pause();
-    else video.play().catch(() => {});
+  function syncPlayback() {
+    if (!inView || document.hidden || (motion.matches && !video.controls)) {
+      if (!video.paused && !video.ended) {
+        resume = true;
+        video.pause();
+      }
+      return;
+    }
+    if (resume) {
+      resume = false;
+    } else {
+      if (started || !readyToAutoplay || motion.matches) return;
+      started = true;
+      video.muted = true;
+    }
+    if (video.paused && !video.ended) video.play().catch(() => {});
   }
 
-  motion.addEventListener('change', updatePlayback);
-  updatePlayback();
-}
-
-function playVideoOnFirstView(video) {
-  if (!('IntersectionObserver' in window)) return;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const threshold = 0.25;
+  video.addEventListener('play', () => {
+    started = true;
+    syncPlayback();
+  });
+  document.addEventListener('visibilitychange', syncPlayback);
+  motion.addEventListener('change', syncPlayback);
+  if (!canObserve) {
+    syncPlayback();
+    return;
+  }
   const observer = new IntersectionObserver((entries) => {
-    if (entries[entries.length - 1].intersectionRatio < threshold) return;
-    observer.disconnect();
-    if (motion.matches || !video.paused) return;
-    video.muted = true;
-    video.play().catch(() => {});
-  }, { threshold });
-  video.addEventListener('play', () => observer.disconnect(), { once: true });
+    const entry = entries[entries.length - 1];
+    inView = entry.isIntersecting;
+    readyToAutoplay = inView && entry.intersectionRatio >= autoplayThreshold;
+    syncPlayback();
+  }, { threshold: video.controls ? [0, autoplayThreshold] : 0 });
   video.addEventListener('error', () => observer.disconnect(), { once: true });
   observer.observe(video);
 }
@@ -351,7 +370,7 @@ function initMedia({ videos, links }) {
     placeholder.hidden = true;
     frame.hidden = false;
     frame.append(video);
-    if (frame.hasAttribute('data-autoplay-in-view')) playVideoOnFirstView(video);
+    if (frame.hasAttribute('data-play-in-view')) playVideoInView(video);
   });
 
   document.querySelectorAll('[data-resource]').forEach((link) => {
@@ -423,7 +442,7 @@ function initSimulationViewer(viewer) {
   observer.observe(viewer);
 }
 
-initHeroVideo(document.querySelector('.hero-video'));
+playVideoInView(document.querySelector('.hero-video'));
 initController();
 document.querySelectorAll('[data-tabs]').forEach(initTabs);
 initMedia(PROJECT_MEDIA);

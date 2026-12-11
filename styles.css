@@ -111,6 +111,7 @@ h4 { font-size: 1.08rem; font-weight: 660; }
 }
 .cmu-logo { width: clamp(92px, 8.2vw, 132px); }
 .lab-logo { width: clamp(153px, 14.5vw, 232px); }
+.hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
 .hero-overview {
   display: inline-flex;
   align-items: center;
@@ -121,6 +122,20 @@ h4 { font-size: 1.08rem; font-weight: 660; }
   text-underline-offset: 4px;
 }
 .hero-overview:hover { color: var(--accent); }
+.arxiv-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--frame-radius);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.arxiv-link:hover { border-color: var(--accent); background: var(--wash); }
 .sim-play:hover { background: var(--primary-hover); }
 
 .media-frame { overflow: hidden; border-radius: var(--frame-radius); }
@@ -606,20 +621,8 @@ h4 { font-size: 1.08rem; font-weight: 660; }
 .resources-inner { display: grid; gap: 22px; }
 .overview-copy p { margin-top: 8px; color: var(--muted); }
 .overview-frame { border: 1px solid var(--line); }
-.resources-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 14px; }
-.arxiv-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 15px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--frame-radius);
-  color: var(--accent);
-  font-size: .95rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-.arxiv-link:hover { border-color: var(--accent); background: var(--wash); }
+.resources-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+.resources-links:has(a:not([hidden])) { margin-top: 14px; }
 .overview-placeholder {
   display: flex;
   align-items: center;
