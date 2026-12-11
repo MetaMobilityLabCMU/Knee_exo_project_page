@@ -53,11 +53,10 @@ h4 { font-size: 1.08rem; font-weight: 660; }
 .skip { position: absolute; z-index: 2; top: 12px; left: 12px; padding: 8px 14px; background: var(--surface); transform: translateY(-160%); }
 .skip:focus { transform: translateY(0); }
 
-.header-inner { display: grid; min-height: 58px; grid-template-columns: 1fr auto; align-items: center; gap: 14px; }
+.header-inner { display: grid; min-height: 58px; align-items: center; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: 5px clamp(13px, 3vw, 36px); }
-.site-header nav a, .header-paper { color: var(--muted); text-decoration: none; font-size: .96rem; font-weight: 620; }
-.site-header nav a:hover, .header-paper:hover { color: var(--accent); }
-.header-paper { justify-self: end; text-decoration: underline; text-underline-offset: 4px; }
+.site-header nav a { color: var(--muted); text-decoration: none; font-size: .96rem; font-weight: 620; }
+.site-header nav a:hover { color: var(--accent); }
 
 .hero {
   position: relative;
@@ -603,14 +602,24 @@ h4 { font-size: 1.08rem; font-weight: 660; }
   .sim-choices select, .sim-play, .sim-rate select { min-height: 44px; }
 }
 
-.resources-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-
 .resources { padding-block: clamp(34px, 4.5vw, 62px); }
 .resources-inner { display: grid; gap: 22px; }
 .overview-copy p { margin-top: 8px; color: var(--muted); }
 .overview-frame { border: 1px solid var(--line); }
-.resources-links { margin-top: 12px; }
-.resources-links > span { color: var(--muted); font-size: .95rem; }
+.resources-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 14px; }
+.arxiv-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--frame-radius);
+  color: var(--accent);
+  font-size: .95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.arxiv-link:hover { border-color: var(--accent); background: var(--wash); }
 .overview-placeholder {
   display: flex;
   align-items: center;
